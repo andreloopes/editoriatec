@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calendário de Operação · Tecnologia & IA · EXAME</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e7ebf2;
+    --dark:#c4ccdb;
+    --light:#ffffff;
+    --ink:#454e63;
+    --ink-2:#7b8598;
+    --ink-3:#a6aec0;
+    --indigo:#5b60ef;
+    --indigo-soft:#7a7ff5;
+    --coral:#ef8a57;
+    --coral-soft:#f6a878;
+    --teal:#2bb6a3;
+    --radius:26px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink);
+    line-height:1.5;-webkit-font-smoothing:antialiased;
+    overflow-x: hidden;
+  }
+  .wrap{max-width:1180px;margin:0 auto; padding: 0 clamp(20px, 4vw, 56px);}
+  
+  /* Neumorphism Base */
+  .raised{background:var(--bg);box-shadow:9px 9px 18px var(--dark), -9px -9px 18px var(--light);border-radius:var(--radius)}
+  .inset{background:var(--bg);box-shadow:inset 6px 6px 12px var(--dark), inset -6px -6px 12px var(--light);border-radius:18px}
+  
+  h1,h2,h3,.dial-num,.mnum,.tval{font-family:'Poppins',sans-serif}
+
+  /* --- Scroll Sections --- */
+  section {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px 0;
+    position: relative;
+  }
+
+  /* --- Scroll Animations (Intersection Observer) --- */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: all 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .reveal.active {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  /* Staggering children */
+  .reveal-group > * {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .reveal-group.active > * {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-group.active > *:nth-child(1) { transition-delay: 0.1s; }
+  .reveal-group.active > *:nth-child(2) { transition-delay: 0.2s; }
+  .reveal-group.active > *:nth-child(3) { transition-delay: 0.3s; }
+  .reveal-group.active > *:nth-child(4) { transition-delay: 0.4s; }
+
+  /* --- Hero Section & Parallax --- */
+  .hero-section {
+    min-height: 100vh;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 120%; /* Extra height for parallax */
+    background: url('hero-bg.jpg') center/cover no-repeat;
+    z-index: 1;
+    opacity: 0.15; /* Subtle background */
+    will-change: transform;
+  }
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  header{padding:clamp(26px,4vw,60px); width: 100%; max-width: 900px; margin: 0 auto; backdrop-filter: blur(5px);}
+  .eyebrow{font-size:12px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-3);margin-bottom:14px}
+  header h1{font-size:clamp(32px,5vw,52px);font-weight:700;color:var(--ink);letter-spacing:-.02em;line-height:1.1}
+  header h1 span{color:var(--indigo)}
+  .sub{color:var(--ink-2);font-size:18px;margin: 16px auto 0;font-weight:500;max-width:640px}
+  .about{color:var(--ink-2);font-size:15px;line-height:1.75;margin:20px auto 0;max-width:600px;font-weight:500}
+  .about i{color:var(--ink);font-style:italic}
+
+  /* --- Journey index (document table of contents) --- */
+  .journey{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin:36px auto 0;width:100%;max-width:920px}
+  .jcard{text-decoration:none;padding:20px 18px;border-radius:18px;text-align:left;background:var(--bg);
+    box-shadow:6px 6px 12px var(--dark), -6px -6px 12px var(--light);
+    display:flex;flex-direction:column;gap:7px;transition:transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s}
+  .jcard:hover{transform:translateY(-6px);box-shadow:10px 10px 20px var(--dark), -10px -10px 20px var(--light)}
+  .jn{font-family:'Poppins';font-size:12px;font-weight:700;color:var(--indigo);letter-spacing:.12em}
+  .jt{font-family:'Poppins';font-size:15px;font-weight:600;color:var(--ink);line-height:1.2}
+  .jd{font-size:12px;color:var(--ink-3);font-weight:500;line-height:1.45}
+
+  .scroll-down {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--indigo);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    animation: bounce 2s infinite;
+    z-index: 2;
+  }
+  @keyframes bounce {
+    0%, 20%, 50%, 80%, 100% { transform: translate(-50%, 0); }
+    40% { transform: translate(-50%, -10px); }
+    60% { transform: translate(-50%, -5px); }
+  }
+
+  /* --- Trajectory & Goals --- */
+  .traj-wrapper { margin-top: 40px; text-align: left; }
+  .traj{padding:24px 26px}
+  .traj-cap{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+  .traj-title{font-size:13px;font-weight:600;color:var(--ink-2);text-transform:uppercase;letter-spacing:.1em}
+  .traj-range{font-family:'Poppins';font-size:15px;font-weight:600;color:var(--indigo)}
+  .traj-bars{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(8px,2vw,20px);align-items:end;height:150px}
+  .tcol{display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;gap:10px}
+  .tval{font-size:12.5px;font-weight:600;color:var(--ink-2)}
+  .tbar{width:100%;max-width:46px;border-radius:14px 14px 10px 10px;
+    background:linear-gradient(180deg,var(--indigo-soft),var(--indigo));
+    box-shadow:4px 4px 9px var(--dark), -3px -3px 7px var(--light);
+    transform-origin: bottom;
+    animation: growBar 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;}
+  .tlab{font-size:12px;font-weight:600;color:var(--ink-3)}
+  
+  @keyframes growBar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+  .section-title { font-size: 32px; font-weight: 700; color: var(--ink); margin-bottom: 40px; text-align: center; }
+
+  .goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:30px; max-width: 900px; margin: 0 auto;}
+  .goal{padding:50px 30px; text-align: center; transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); display: flex; flex-direction: column; justify-content: center;}
+  .goal:hover { transform: translateY(-10px); box-shadow: 15px 15px 30px var(--dark), -15px -15px 30px var(--light); }
+  .goal .lab{font-size:15px;font-weight:700;color:var(--ink-2);text-transform:uppercase;letter-spacing:.15em; margin-bottom: 15px;}
+  .goal .val{font-family:'Poppins';font-size:clamp(40px, 5vw, 56px);font-weight:700;color:var(--indigo);line-height:1.2;}
+  .goal .val small{font-size:15px;color:var(--ink-3);font-weight:600; display: block; margin-top: 8px;}
+
+  /* --- Revenue --- */
+  .revenue-card { padding: 60px 40px; text-align: center; max-width: 800px; margin: 0 auto; }
+  .revenue-desc { font-size: 17px; color: var(--ink-2); margin-bottom: 34px; font-weight: 500; line-height: 1.6; max-width: 600px; margin-left: auto; margin-right: auto;}
+  .revenue-value { font-family: 'Poppins'; font-size: clamp(40px, 6vw, 64px); font-weight: 700; color: var(--coral); line-height: 1.1; }
+  .revenue-value small { display: block; font-size: 14px; color: var(--ink-3); font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; margin-top: 12px; font-family: 'Inter'; }
+
+  /* --- Premises --- */
+  .premises-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; max-width: 1000px; margin: 0 auto; }
+  .premise-card { padding: 30px 24px; text-align: left; transition: transform 0.3s; }
+  .premise-card:hover { transform: translateY(-5px); }
+  .premise-card h4 { font-family: 'Poppins'; font-size: 16px; color: var(--indigo); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 12px; display: flex; align-items: center; gap: 10px;}
+  .premise-card h4::before { content: ''; display: block; width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, var(--coral-soft), var(--coral)); box-shadow: 2px 2px 4px rgba(0,0,0,0.1); }
+  .premise-card p { font-size: 14px; color: var(--ink-2); line-height: 1.6; }
+
+  /* --- Team --- */
+  .team-section { background-color: rgba(255,255,255,0.2); }
+  .legend{display:flex;flex-direction:column;gap:30px;align-items:center; max-width: 800px; margin: 0 auto;}
+  
+  .programs { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
+  .chip{display:inline-flex;align-items:center;gap:12px;padding:14px 24px;border-radius:40px;font-size:15px;font-weight:600;color:var(--ink);box-shadow:5px 5px 10px var(--dark), -5px -5px 10px var(--light); transition: transform 0.3s;}
+  .chip:hover { transform: scale(1.05); }
+  .dot{width:14px;height:14px;border-radius:50%}
+  .dot.m{background:linear-gradient(135deg,var(--indigo-soft),var(--indigo))}
+  .dot.v{background:linear-gradient(135deg,var(--coral-soft),var(--coral))}
+  
+  .team-grid { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; margin-top: 20px;}
+  .team-member { padding: 16px 30px; border-radius: 40px; font-size: 15px; font-weight: 600; color: var(--ink-2); box-shadow: inset 4px 4px 8px var(--dark), inset -4px -4px 8px var(--light); display: flex; align-items: center; gap: 14px;}
+  .team-member b{color:var(--ink);font-weight:700; font-size: 17px;}
+  .team-avatar { width: 48px; height: 48px; border-radius: 50%; background: var(--bg); box-shadow: 2px 2px 5px var(--dark), -2px -2px 5px var(--light); display: flex; place-items: center; justify-content: center; overflow: hidden; color: var(--indigo); font-family: 'Poppins'; font-weight: 700; font-size: 18px; flex-shrink: 0;}
+  .team-avatar img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(100%) contrast(1.2); mix-blend-mode: multiply; }
+
+  /* --- Month Grid --- */
+  .grid{display:grid;grid-template-columns:repeat(2, 1fr);gap:30px; max-width: 900px; margin: 0 auto;}
+  .card{padding:30px 32px;transition:transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s}
+  .card:hover{transform:translateY(-8px);box-shadow:13px 13px 24px var(--dark), -13px -13px 24px var(--light)}
+  .card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
+  .mname{font-family:'Poppins';font-size:26px;font-weight:600;color:var(--ink)}
+  .mnum{font-size:13px;font-weight:600;color:var(--ink-3);letter-spacing:.1em;margin-top:2px}
+
+  .dial{width:86px;height:86px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;box-shadow:6px 6px 12px var(--dark), -6px -6px 12px var(--light)}
+  .dial .core{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;text-align:center;box-shadow:inset 4px 4px 8px var(--dark), inset -4px -4px 8px var(--light)}
+  .dial-num{font-size:22px;font-weight:700;color:var(--indigo);line-height:1}
+  .dial-lab{font-size:9px;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+
+  /* milestones */
+  .ms{display:flex;flex-direction:column;gap:18px;margin-bottom:26px}
+  .metric-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+  .metric-head span{font-size:13.5px;font-weight:600;color:var(--ink-2)}
+  .metric-head span em{font-style:normal;color:var(--ink-3);font-weight:500;font-size:12px}
+  .metric-head b{font-family:'Poppins';font-size:16px;font-weight:600;color:var(--ink)}
+  
+  .bar-wrapper { width: 100%; height: 10px; border-radius: 20px; box-shadow: inset 3px 3px 6px var(--dark), inset -3px -3px 6px var(--light); overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 20px; transform: translateX(-100%); transition: transform 1.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .card.active .bar-fill { transform: translateX(0); } /* Animates when card is active via scroll */
+  
+  .leit-fill { background: linear-gradient(120deg,var(--indigo-soft),var(--indigo)); }
+  .news-fill { background: linear-gradient(120deg,#4fd6c4,var(--teal)); }
+  .rec-fill { background: linear-gradient(120deg,var(--coral-soft),var(--coral)); }
+
+  .divider{height:1px;background:linear-gradient(90deg,transparent,var(--dark),transparent);opacity:.6;margin:2px 0 24px}
+
+  .prog-line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .prog-grp{display:flex;align-items:center;gap:10px}
+  .prog-grp .dot{width:14px;height:14px}
+  .prog-grp .plab{font-size:13px;font-weight:600;color:var(--ink-2)}
+  .dates{display:flex;gap:10px;margin-left:auto}
+  .date{min-width:42px;padding:8px 8px;border-radius:14px;text-align:center;font-family:'Poppins';font-weight:600;font-size:14px;color:#fff}
+  .date.m{background:linear-gradient(135deg,var(--indigo-soft),var(--indigo));box-shadow:4px 4px 9px rgba(91,96,239,.35), -2px -2px 5px var(--light)}
+  .date.v{background:linear-gradient(135deg,var(--coral-soft),var(--coral));box-shadow:4px 4px 9px rgba(239,138,87,.35), -2px -2px 5px var(--light)}
+  .date small{display:block;font-size:8px;font-weight:600;opacity:.85;letter-spacing:.05em;text-transform:uppercase}
+
+  .simple-footer { padding: 40px; text-align: center; color: var(--ink-3); font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+
+  @media (max-width:768px){
+    section { min-height: auto; padding: 60px 0; }
+    .hero-section { min-height: 100vh; }
+    .team-grid{ flex-direction: column; width: 100%; align-items: stretch;}
+    .team-member { justify-content: center; }
+    .grid { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion:reduce){
+    .card, .chip, .goal, .reveal, .reveal-group > * {transition:none !important; transform:none !important; opacity: 1 !important;}
+    .hero-bg { will-change: auto; transform: none !important;}
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO PARALLAX SECTION -->
+<section class="hero-section" id="hero">
+  <div class="hero-bg" id="parallax-bg"></div>
+  <div class="wrap hero-content reveal active">
+    <header class="raised">
+      <div class="eyebrow">Plano de operação · 2º semestre 2026</div>
+      <h1>Editoria de <span>Tecnologia &amp; IA</span></h1>
+      <p class="sub">O mapa da nossa operação de julho a dezembro: o que a editoria produz, quem está por trás e as metas que você encontra ao rolar a página.</p>
+      <p class="about">A editoria de Tecnologia e Inteligência Artificial da EXAME cobre o que mais importa em tech, IA e inovação — do breaking news à análise de fundo, do conteúdo <i>evergreen</i> do Exame Lab aos dois programas autorais. Este documento reúne, em uma só página, a rota de crescimento do semestre e a cadência de entregas.</p>
+    </header>
+
+    <nav class="journey reveal" aria-label="Índice do documento">
+      <a class="jcard" href="#metas"><span class="jn">01</span><span class="jt">Metas do semestre</span><span class="jd">Audiência, newsletter e produção</span></a>
+      <a class="jcard" href="#equipe"><span class="jn">02</span><span class="jt">Quem faz</span><span class="jd">André, Tamires e o Exame Lab</span></a>
+      <a class="jcard" href="#receita"><span class="jn">03</span><span class="jt">Monetização</span><span class="jd">R$ 2 mi até dezembro</span></a>
+      <a class="jcard" href="#premissas"><span class="jn">04</span><span class="jt">Premissas</span><span class="jd">A lógica por trás dos números</span></a>
+      <a class="jcard" href="#marcos"><span class="jn">05</span><span class="jt">Marcos mensais</span><span class="jd">Julho a dezembro, mês a mês</span></a>
+    </nav>
+  </div>
+  <div class="scroll-down">↓ Descubra a Operação</div>
+</section>
+
+<!-- GOALS SECTION -->
+<section class="goals-section" id="metas">
+  <div class="wrap">
+    <h2 class="section-title reveal">Metas do Semestre</h2>
+
+    <div class="traj-wrapper reveal" style="max-width:900px;margin:0 auto 44px;text-align:center;">
+      <div class="traj inset">
+        <div class="traj-cap">
+          <span class="traj-title">Trajetória de leitores / mês</span>
+          <span class="traj-range">500 mil → 1 milhão · +~15%/mês</span>
+        </div>
+        <div class="traj-bars" id="traj"></div>
+      </div>
+    </div>
+
+    <div class="goals reveal-group">
+      <div class="goal raised">
+        <div class="lab">Audiência</div>
+        <div class="val">1 mi <small>leitores / mês (Dez)</small></div>
+      </div>
+      <div class="goal raised">
+        <div class="lab">Newsletter de IA</div>
+        <div class="val">100 mil <small>assinantes (Dez)</small></div>
+      </div>
+      <div class="goal raised">
+        <div class="lab">Produção</div>
+        <div class="val">400 <small>matérias / mês (Dez)</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM SECTION -->
+<section class="team-section" id="equipe">
+  <div class="wrap" style="max-width: 860px;">
+    <h2 class="section-title reveal" style="margin-bottom: 24px;">Quem faz acontecer</h2>
+    <p class="reveal" style="text-align: center; font-size: 17px; color: var(--ink-2); margin-bottom: 44px; line-height: 1.6; font-weight: 500;">
+      A editoria opera com um núcleo ágil e especializado. O dia a dia é liderado por <b>André Lopes</b> na edição e <b>Tamires Vitório</b> na reportagem, com o apoio do <b>Exame Lab (Freelas)</b> atuando como um braço estratégico para garantir o volume contínuo de conteúdos <i>evergreen</i>.
+    </p>
+    <div class="legend reveal">
+      
+      <div class="team-grid">
+        <div class="team-member"><div class="team-avatar"><img src="andre.jpg" alt="André Lopes"></div> <span><b>André</b> · Edição</span></div>
+        <div class="team-member"><div class="team-avatar"><img src="tamires.jpg" alt="Tamires Vitório"></div> <span><b>Tamires Vitório</b> · Reportagem</span></div>
+        <div class="team-member"><div class="team-avatar">F</div> <span><b>Freela</b> · Exame Lab</span></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- REVENUE SECTION -->
+<section class="revenue-section" id="receita">
+  <div class="wrap">
+    <div class="revenue-card raised reveal">
+      <h2 class="section-title" style="margin-bottom: 20px;">Monetização & Impacto</h2>
+      <p class="revenue-desc">Meta de faturamento acumulado das editorias no 2º semestre. O crescimento acompanhará a escalada de audiência, impulsionado por patrocínios estratégicos e parcerias comerciais ao final do ano.</p>
+      <div class="revenue-value">R$ 2 Milhões <small>Meta para Dezembro de 2026</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- PREMISES SECTION -->
+<section class="premises-section" id="premissas">
+  <div class="wrap">
+    <h2 class="section-title reveal">Premissas dos Marcos</h2>
+    <div class="premises-grid reveal-group">
+      <div class="premise-card inset">
+        <h4>Leitores</h4>
+        <p>Crescimento composto de ~15%/mês, dobrando de 500 mil para 1 milhão até dezembro.</p>
+      </div>
+      <div class="premise-card inset">
+        <h4>Newsletter</h4>
+        <p>~11%/mês compostos, de 60 mil a 100 mil assinantes de IA.</p>
+      </div>
+      <div class="premise-card inset">
+        <h4>Receita</h4>
+        <p>Valor <b>acumulado</b> no semestre, com ramp acelerado via patrocínios e vendas.</p>
+      </div>
+      <div class="premise-card inset">
+        <h4>Programas</h4>
+        <p>Datas em cadência sugerida (sempre às quintas-feiras).</p>
+      </div>
+      <div class="premise-card inset">
+        <h4>Matérias</h4>
+        <p>Volume crescendo de 150 até atingir a capacidade máxima de 400 matérias no fim do ano.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CALENDAR SECTION -->
+<section class="calendar-section" id="marcos">
+  <div class="wrap">
+    <h2 class="section-title reveal">Marcos Mensais</h2>
+    <div class="grid reveal-group" id="grid"></div>
+  </div>
+</section>
+
+<div class="simple-footer">EXAME · Tecnologia & IA · 2026</div>
+
+<script>
+  // --- Data ---
+  const meses = [
+    {nome:'Julho',    num:'07', mestres:[], vaga:'', leit:'500 mil', leitPct:50, news:'60 mil', newsPct:60, rec:'R$ 150 mil', recPct:8,  tH:35, mat: 150},
+    {nome:'Agosto',   num:'08', mestres:[], vaga:'13', leit:'575 mil', leitPct:58, news:'66 mil', newsPct:66, rec:'R$ 370 mil', recPct:19, tH:45, mat: 200},
+    {nome:'Setembro', num:'09', mestres:['10','24'], vaga:'17', leit:'660 mil', leitPct:66, news:'74 mil', newsPct:74, rec:'R$ 670 mil', recPct:34, tH:56, mat: 250},
+    {nome:'Outubro',  num:'10', mestres:['08','22'], vaga:'15', leit:'760 mil', leitPct:76, news:'81 mil', newsPct:81, rec:'R$ 1,05 mi', recPct:53, tH:69, mat: 300},
+    {nome:'Novembro', num:'11', mestres:['12','26'], vaga:'19', leit:'870 mil', leitPct:87, news:'90 mil', newsPct:90, rec:'R$ 1,5 mi',  recPct:75, tH:83, mat: 350},
+    {nome:'Dezembro', num:'12', mestres:['03','17'], vaga:'10', leit:'1 mi',    leitPct:100,news:'100 mil',newsPct:100,rec:'R$ 2 mi',    recPct:100,tH:100,mat: 400},
+  ];
+
+  // --- Render Trajectory Bars ---
+  const traj = document.getElementById('traj');
+  meses.forEach((m, idx)=>{
+    const c=document.createElement('div');
+    c.className='tcol';
+    // inline style delay for animation
+    c.innerHTML=`<span class="tval">${m.leit}</span>
+      <div class="tbar" style="height:${m.tH}%; animation-delay: ${0.2 + (idx * 0.1)}s"></div>
+      <span class="tlab">${m.nome.slice(0,3)}</span>`;
+    traj.appendChild(c);
+  });
+
+  // --- Render Month Cards ---
+  const grid = document.getElementById('grid');
+  meses.forEach(m=>{
+    let progLines = '';
+    
+    if (m.mestres && m.mestres.length > 0) {
+      const mp = m.mestres.map(d=>`<span class="date m">${d}<small>mp</small></span>`).join('');
+      progLines += `
+      <div class="prog-line">
+        <div class="prog-grp"><span class="dot m"></span><span class="plab">Mestres dos Prompts</span></div>
+        <div class="dates">${mp}</div>
+      </div>`;
+    }
+    
+    if (m.vaga) {
+      progLines += `
+      <div class="prog-line" style="margin-top:14px">
+        <div class="prog-grp"><span class="dot v"></span><span class="plab">Temos Vaga</span></div>
+        <div class="dates"><span class="date v">${m.vaga}<small>tv</small></span></div>
+      </div>`;
+    }
+
+    const el = document.createElement('div');
+    el.className='card raised'; // Removed 'reveal' to let reveal-group handle it
+    el.innerHTML=`
+      <div class="card-top">
+        <div>
+          <div class="mname">${m.nome}</div>
+          <div class="mnum">2026 · ${m.num}</div>
+        </div>
+        <div class="dial"><div class="core"><div>
+          <div class="dial-num">${m.mat}</div><div class="dial-lab">matérias</div>
+        </div></div></div>
+      </div>
+
+      <div class="ms">
+        <div>
+          <div class="metric-head"><span>Leitores / mês</span><b>${m.leit}</b></div>
+          <div class="bar-wrapper"><div class="bar-fill leit-fill" style="width:${m.leitPct}%"></div></div>
+        </div>
+        <div>
+          <div class="metric-head"><span>Newsletter IA</span><b>${m.news}</b></div>
+          <div class="bar-wrapper"><div class="bar-fill news-fill" style="width:${m.newsPct}%"></div></div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      ${progLines}
+    `;
+    grid.appendChild(el);
+  });
+
+  // --- Scroll Animations (Intersection Observer) ---
+  const observerOptions = {
+    root: null,
+    rootMargin: '0px',
+    threshold: 0.15 // Trigger when 15% visible
+  };
+
+  const observer = new IntersectionObserver((entries, observer) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('active');
+        // Optional: stop observing once animated
+        // observer.unobserve(entry.target); 
+      }
+    });
+  }, observerOptions);
+
+  document.querySelectorAll('.reveal, .reveal-group, .card').forEach(el => {
+    observer.observe(el);
+  });
+
+  // --- Parallax Effect ---
+  const parallaxBg = document.getElementById('parallax-bg');
+  window.addEventListener('scroll', () => {
+    const scrolled = window.scrollY;
+    if(parallaxBg && scrolled < window.innerHeight) {
+        // Move background slightly slower than scroll (parallax effect)
+        parallaxBg.style.transform = `translateY(${scrolled * 0.4}px)`;
+    }
+  });
+
+</script>
+</body>
+</html>
